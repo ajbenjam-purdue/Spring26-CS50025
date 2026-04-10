@@ -1,0 +1,174 @@
+CS 50024 - Homework 2: SQL (Joins, Aggregations, Set Operators)
+(100 Points)
+
+This assignment is to be completed by individuals. 
+
+Submission Instructions: 
+Submit your answers using the hw2.py skeleton file included with this assignment (look at the homework tab in Brightspace/content). The first and most important step is to write your Purdue username in the username function. Then, write your queries in the query1 to query9 functions. The Python skeleton file is used by the autograder. Your query answer should have the same attributes(columns) exactly in the same order as the expected result shown in each question. However, the rows can be in any order (i.e., you do not need to sort your rows).
+
+Database import instructions:
+For this assignment, use airbnb.db SQLite database included with this assignment. You can open the database by simply typing .open airbnb.db in the SQLite shell.
+
+Grading:
+This assignment will be auto-graded using SQLite. You are highly encouraged to use the same database to test your queries before submitting your assignment. Grading will use a different data set than the one given to students to test their queries. Therefore, make sure your queries are robust and that they work on any data set.
+
+
+===================================================================
+Database:
+
+Dataset source: https://www.kaggle.com/dgomonov/new-york-city-airbnb-open-data
+
+Consider the airbnb.db database included with this homework. The database contains the following tables:
+
+table host(
+   host_id integer PRIMARY KEY,
+   host_name text
+)
+
+room(
+   room_type_id integer  PRIMARY KEY,
+   room_type text
+)
+
+area(
+   area_id integer PRIMARY KEY,
+   area text
+)
+
+neighbourhood(
+   neighbourhood_id integer PRIMARY KEY,
+   name text,
+   area_id integer
+)
+area_id is a foreign key to area.area_id.
+
+place(
+   id integer PRIMARY KEY,
+   name text,
+   host_id integer,
+   neighbourhood_id integer,
+   latitude real,
+   longitude real,
+   room_type_id integer,
+   price integer,
+   minimum_nights integer,
+   number_of_reviews integer,
+   reviews_per_month real,
+   availability_365 integer
+)
+host_id is a foreign key to host.host_id.
+room_type_id is a foreign key to room.room_type_id.
+neighbourhood_id is a foreign key to neighbourhood.neighbourhood_id
+
+note: place is somethimes referred to as room. However, a place can be a room or an entire home.
+
+===========================================================================
+Q1- (10 points) Find places located in the Harlem neighbourhood.
+
+Expected result (it might help to disable text wrapping in your editor as the expected result for some questions is very wide).
+id        name                                 host_name  room_type        price  neighbourhood  area
+--------  -----------------------------------  ---------  ---------------  -----  -------------  ---------
+3647      THE VILLAGE OF HARLEM....NEW YORK !  Elisabeth  Private room     150    Harlem         Manhattan
+3120957   Clean, Safe, Convenient, Comfy       Michael    Shared room      200    Harlem         Manhattan
+980561    Beautiful, private, uptown studio    Alix       Entire home/apt  88     Harlem         Manhattan
+31920075  Clean and quiet room in home         Alicia     Private room     60     Harlem         Manhattan
+
+===========================================================================
+Q2- (12 points) The longitude and latitude of the Times Square are -73.985205 40.758653, respectively. Find nearby places by listing all the ones in the square bounded by latitudes 40.75 and 40.77; and longitudes -73.99 and -73.97 (inclusive).
+
+Expected result:
+id    name                              host_name  room_type        price  longitude  latitude
+----  --------------------------------  ---------  ---------------  -----  ---------  --------
+2595  Skylit Midtown Castle             Jennifer   Entire home/apt  225    -73.98377  40.75362
+5441  Central Manhattan/near Broadway   Kate       Private room     85     -73.98867  40.76076
+5178  Large Furnished Room Near B'way   Shunichi   Private room     79     -73.98493  40.76489
+
+===========================================================================
+Q3- (10 points) List all minimum_night options. Remove duplicates.
+
+Expected result:
+minimum_nights
+--------------
+1
+2
+3
+4
+5
+6
+7
+9
+10
+14
+20
+29
+30
+45
+60
+90
+
+===========================================================================
+Q4- (10 points) Find the following statistcs: the average place price, number of places, highest price, and the lowest price.
+
+Expected result:
+avg_price  place_count  max_price  min_price
+---------  ----------  ---------  ---------
+137.23     100         1495       35
+
+===========================================================================
+Q5- (12 points) Find the same statistcs listed in the previous question. Consider only places located in the 'Harlem' neighbourhood.
+
+Expected result:
+avg_price  place_count max_price  min_price
+---------  ----------  ---------  ---------
+124.5      4           200        60
+
+===========================================================================
+Q6- (12 points) Find all neighborhoods and areas whose names start with the letter B.
+Hint: Use the LIKE operator (https://www.w3schools.com/sql/sql_like.asp)
+
+Expected result:
+name
+------------------
+Bedford-Stuyvesant
+Bensonhurst
+Bronx
+Brooklyn
+Brooklyn Heights
+Bushwick
+
+===========================================================================
+Q7- (12 points) Find areas that do not have any 'entire home/apt' places. 
+
+Expected result:
+
+area
+-------------
+Bronx
+Long Island
+Staten Island
+
+===========================================================================
+Q8- (10 points) Find pairs of places p1 and p2 where p1 is cheaper than p2 while both share the same neighbourhood, have the same room type, and have the same number of reviews.
+
+Hint: You can join a table to itself (https://www.w3schools.com/sql/sql_join_self.asp)
+
+
+Expected result:
+name                            price  name                             price
+------------------------------  -----  -------------------------------  -----
+Clean and Quiet in Brooklyn     35     Live like a native               100
+Amazing loft with a great view  126    Awesome loft with Amazing views  150
+
+===========================================================================
+Q9- (12 points) Assume you are planing to rent three places in different New York neighbourhoods. Find any three places that have the same price and room type, but the three places are located in different neighbourhoods. The price should be less than $100.
+
+Expected result:
+place1_id  place2_id  place3_id  price  room_type_id
+---------  ---------  ---------  -----  ------------
+5441       6021       3172212    85     2
+5178       5203       10160215   79     2
+
+
+
+  
+  
