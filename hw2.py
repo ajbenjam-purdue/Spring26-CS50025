@@ -39,31 +39,40 @@ def query2():
 
 def query3():
     return r"""
-    SELECT DISTINCT minimum_nights FROM place ORDER_BY minimum_nights;
+    SELECT DISTINCT minimum_nights FROM place ORDER BY minimum_nights;
 """
 
 
 def query4():
     return r"""
-    SELECT * FROM place;
+    SELECT AVG(price) AS avg_price, COUNT(id) as place_count, MAX(price) as max_price, MIN(price) as min_price FROM place;
 """
 
 
 def query5():
     return r"""
-    SELECT * FROM place;
+    SELECT AVG(price) AS avg_price, COUNT(id) AS place_count, MAX(price) AS max_price, MIN(price) AS min_price FROM place p
+    JOIN neighbourhood n ON p.neighbourhood_id = n.neighbourhood_id
+    WHERE n.name = 'Harlem';
 """
 
 
 def query6():
     return r"""
-    SELECT * FROM place;
+    SELECT name FROM neighbourhood WHERE name LIKE 'B%'
+    UNION
+    SELECT area FROM area WHERE area LIKE 'B%';
 """
 
 
 def query7():
     return r"""
-    SELECT * FROM place;
+    SELECT area FROM area WHERE area_id NOT IN (
+        SELECT n.area_id FROM place p 
+        JOIN neighbourhood n ON p.neighbourhood_id = n.neighbourhood_id
+        JOIN room r ON p.room_type_id = r.room_type_id
+        WHERE r.room_type = 'Entire home/apt'
+    );
 """
 
 
