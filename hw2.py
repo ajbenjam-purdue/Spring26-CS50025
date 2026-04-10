@@ -78,13 +78,20 @@ def query7():
 
 def query8():
     return r"""
-    SELECT * FROM place;
+    SELECT p1.name, p1.price, p2.name, p2.price FROM place p1 JOIN place p2 
+    WHERE p1.neighbourhood_id = p2.neighbourhood_id 
+    AND p1.room_type_id = p2.room_type_id 
+    AND p1.number_of_reviews = p2.number_of_reviews AND p1.price < p2.price;
 """
 
 
-def query9():
+def query9(): # Hideous
     return r"""
-    SELECT * FROM place;
+    SELECT p1.id AS place1_id, p2.id AS place2_id, p3.id AS place3_id, p1.price, p1.room_type_id FROM place p1 JOIN place p2 JOIN place p3
+    WHERE p1.price = p2.price AND p2.price = p3.price AND p1.price < 100
+    AND p1.neighbourhood_id != p2.neighbourhood_id AND p2.neighbourhood_id != p3.neighbourhood_id AND p1.neighbourhood_id != p3.neighbourhood_id
+    AND p1.room_type_id = p2.room_type_id AND p2.room_type_id = p3.room_type_id
+    AND p1.id < p2.id AND p2.id < p3.id;
 """
 
 
