@@ -1,0 +1,265 @@
+CS 50024 - Homework 3: SQL (Joins, Outer Joins, Aggregations, Having clause, Set Operators, subqueries)
+(100 Points)
+
+This assignment is to be completed by individuals. 
+
+Submission Instructions: 
+Submit your answers using the hw3.py skeleton file included with this assignment (look at the homework tab in Brightspace/content). The first and most important step is to write your Purdue username in the username function. Then, write your queries in the query1 to query10 functions. The Python skeleton file is used by the autograder. Your query answer should have the same attributes(columns) exactly in the same order as the expected result shown in each question. However, the rows can be in any order (i.e., you do not need to sort your rows).
+
+Database import instructions:
+For this assignment, use airbnb.db SQLite database included with this assignment. You can open the database by simply typing .open airbnb.db in the SQLite shell.
+
+Grading:
+This assignment will be auto-graded using SQLite. You are highly encouraged to use the same database to test your queries before submitting your assignment. Grading will use a different data set than the one given to students to test their queries. Therefore, make sure your queries are robust and that they work on any data set.
+
+
+===================================================================
+Database:
+
+Dataset source: https://www.kaggle.com/dgomonov/new-york-city-airbnb-open-data
+
+Consider the airbnb.db database included with this homework. The database contains the following tables:
+
+table host(
+   host_id integer PRIMARY KEY,
+   host_name text
+)
+
+room(
+   room_type_id integer  PRIMARY KEY,
+   room_type text
+)
+
+area(
+   area_id integer PRIMARY KEY,
+   area text
+)
+
+neighbourhood(
+   neighbourhood_id integer PRIMARY KEY,
+   name text,
+   area_id integer
+)
+area_id is a foreign key to area.area_id.
+
+place(
+   id integer PRIMARY KEY,
+   name text,
+   host_id integer,
+   neighbourhood_id integer,
+   latitude real,
+   longitude real,
+   room_type_id integer,
+   price integer,
+   minimum_nights integer,
+   number_of_reviews integer,
+   reviews_per_month real,
+   availability_365 integer
+)
+host_id is a foreign key to host.host_id.
+room_type_id is a foreign key to room.room_type_id.
+neighbourhood_id is a foreign key to neighbourhood.neighbourhood_id
+
+note: place is somethimes referred to as room. However, a place can be a room or an entire home.
+
+
+Some of the questions require outer joins. Take a look at the three types of outer joins in the following links
+https://www.w3schools.com/sql/sql_join_left.asp
+https://www.w3schools.com/sql/sql_join_right.asp
+https://www.w3schools.com/sql/sql_join_full.asp
+
+
+Q1- (5 points) Find the average place price, number of places, highest price, and the lowest price for each neighbourhood.
+
+Expected result:
+neighbourhood              avg_price         place_count  max_price  min_price
+-------------------------  ----------------  -----------  ---------  ---------
+Chelsea                    1495.0            1            1495       1495
+Fort Greene                215.0             1            215        215
+Windsor Terrace            200.0             2            200        200
+Murray Hill                200.0             1            200        200
+Midtown                    198.5             4            250        99
+Flatbush                   197.0             1            197        197
+Williamsburg               183.5             4            250        95
+Carroll Gardens            173.333333333333  3            180        165
+Greenpoint                 150.0             1            150        150
+Brooklyn Heights           150.0             1            150        150
+Upper West Side            149.8             10           236        79
+Kensington                 149.0             1            149        149
+West Village               142.5             2            165        120
+East Harlem                140.0             3            190        80
+Park Slope                 137.5             2            150        125
+Prospect-Lefferts Gardens  130.0             1            130        130
+SoHo                       127.5             2            135        120
+Harlem                     124.5             4            200        60
+Chinatown                  122.5             2            150        95
+East Village               119.8             5            149        74
+Bushwick                   117.0             1            117        117
+South Slope                115.142857142857  7            254        70
+Gravesend                  114.0             2            149        79
+Clinton Hill               111.0             3            175        69
+Long Island City           110.0             3            175        65
+Bedford-Stuyvesant         102.166666666667  12           182        35
+Two Bridges                95.0              1            95         95
+Little Italy               90.0              1            90         90
+Elmhurst                   89.0              2            99         79
+Hell's Kitchen             82.0              2            85         79
+Bensonhurst                75.6666666666667  3            99         49
+Lower East Side            75.0              4            150        40
+Tompkinsville              71.5              2            72         71
+Fresh Meadows              59.0              1            59         59
+Concourse Village          50.0              1            50         50
+Concourse                  50.0              1            50         50
+Ditmars Steinway           47.0              1            47         47
+Sunset Park                35.5              2            36         35
+
+===============================================================================
+
+Q2- (5 points) Filter the previous result to keep only neighborhoods with four or more places.
+
+neighbourhood       avg_price         place_count  max_price  min_price
+------------------  ----------------  -----------  ---------  ---------
+Midtown             198.5             4            250        99
+Williamsburg        183.5             4            250        95
+Upper West Side     149.8             10           236        79
+Harlem              124.5             4            200        60
+East Village        119.8             5            149        74
+South Slope         115.142857142857  7            254        70
+Bedford-Stuyvesant  102.166666666667  12           182        35
+Lower East Side     75.0              4            150        40
+
+===============================================================================
+
+Q3- (5 points) Find the same statistcs in the previous question for each neighbourhood and room-type pair.
+
+Expected result:
+
+name                       room_type        avg_price         room_count  max_price  min_price
+-------------------------  ---------------  ----------------  ----------  ---------  ---------
+Chelsea                    Entire home/apt  1495.0            1           1495       1495
+Midtown                    Entire home/apt  231.666666666667  3           250        220
+Fort Greene                Entire home/apt  215.0             1           215        215
+Harlem                     Shared room      200.0             1           200        200
+Murray Hill                Entire home/apt  200.0             1           200        200
+Windsor Terrace            Entire home/apt  200.0             2           200        200
+Flatbush                   Entire home/apt  197.0             1           197        197
+South Slope                Entire home/apt  194.5             2           254        135
+Williamsburg               Entire home/apt  183.5             4           250        95
+Upper West Side            Entire home/apt  176.2             5           236        135
+Long Island City           Entire home/apt  175.0             1           175        175
+Carroll Gardens            Entire home/apt  173.333333333333  3           180        165
+Brooklyn Heights           Entire home/apt  150.0             1           150        150
+Chinatown                  Entire home/apt  150.0             1           150        150
+Greenpoint                 Entire home/apt  150.0             1           150        150
+Lower East Side            Entire home/apt  150.0             1           150        150
+Kensington                 Private room     149.0             1           149        149
+West Village               Entire home/apt  142.5             2           165        120
+East Village               Entire home/apt  142.0             1           142        142
+East Harlem                Entire home/apt  140.0             3           190        80
+Park Slope                 Entire home/apt  137.5             2           150        125
+Clinton Hill               Entire home/apt  132.0             2           175        89
+Bedford-Stuyvesant         Entire home/apt  130.571428571429  7           182        60
+Prospect-Lefferts Gardens  Entire home/apt  130.0             1           130        130
+SoHo                       Private room     127.5             2           135        120
+Upper West Side            Private room     123.4             5           228        79
+Bushwick                   Entire home/apt  117.0             1           117        117
+East Village               Private room     114.25            4           149        74
+Gravesend                  Private room     114.0             2           149        79
+Harlem                     Private room     105.0             2           150        60
+Midtown                    Shared room      99.0              1           99         99
+Chinatown                  Private room     95.0              1           95         95
+Two Bridges                Private room     95.0              1           95         95
+Little Italy               Entire home/apt  90.0              1           90         90
+Elmhurst                   Entire home/apt  89.0              2           99         79
+Harlem                     Entire home/apt  88.0              1           88         88
+South Slope                Private room     83.4              5           89         70
+Hell's Kitchen             Private room     82.0              2           85         79
+Bensonhurst                Shared room      79.0              1           79         79
+Long Island City           Private room     77.5              2           90         65
+Bensonhurst                Private room     74.0              2           99         49
+Tompkinsville              Private room     71.5              2           72         71
+Lower East Side            Private room     70.0              1           70         70
+Clinton Hill               Private room     69.0              1           69         69
+Bedford-Stuyvesant         Private room     62.4              5           100        35
+Fresh Meadows              Private room     59.0              1           59         59
+Concourse                  Private room     50.0              1           50         50
+Concourse Village          Private room     50.0              1           50         50
+Ditmars Steinway           Private room     47.0              1           47         47
+Lower East Side            Shared room      40.0              2           40         40
+Sunset Park                Private room     35.5              2           36         35
+
+===========================================================================
+Q4- (10 points) Find all places and their neighbourhoods in the 'Staten island' area. Include neighborhoods that do not have places.
+
+Expected result:
+area           neighbourhood  id        name                                 price
+--------------------------------------------------------------------------------
+Staten Island  Fox Hills      
+Staten Island  Tompkinsville  644575    Enjoy and discover New York Citi     71
+Staten Island  Tompkinsville  13222140  Private appartment,minutes from ...  72
+
+===========================================================================
+Q5- (10 points) Find the average price and number of rooms/places in each neighbourhood. Include neighborhoods that do not have spaces. List the area of each neighborhood. Execlude neighborhoods in the Manhattan and Brooklyn areas. 
+
+Expected result:
+
+area           neighbourhood      place_count  avg_price
+-------------  -----------------  -----------  ---------
+Bronx          Concourse          1            50.0
+Bronx          Concourse Village  1            50.0
+Long Island                       0
+Queens         Ditmars Steinway   1            47.0
+Queens         Elmhurst           2            89.0
+Queens         Fresh Meadows      1            59.0
+Queens         Long Island City   3            110.0
+Staten Island  Fox Hills          0
+Staten Island  Tompkinsville      2            71.5
+
+===========================================================================
+Q6- (5 points) Repeat what you did in the previous question. However, keep only neighbourhoods with two or more places.
+
+Expected result:
+area           neighbourhood     place_count  avg_price
+-------------  ----------------  -----------  ---------
+Queens         Elmhurst          2            89.0
+Queens         Long Island City  3            110.0
+Staten Island  Tompkinsville     2            71.5
+
+===========================================================================
+Q7- (15 points) Find neighbourhoods that has 5 or more places with some of those places (i.e. at least one) are chaper than 70 (70 or less).
+
+Expected result:
+
+name
+------------------
+Bedford-Stuyvesant
+South Slope
+
+===============================================================================
+Q8) (15 points) List the cheapest places.
+
+Expected output:
+
+id       name                                 price  room_type
+-------  -----------------------------------  -----  ------------
+4157064  16' x 11' Furnished BR with Balcony  35     Private room
+11452    Clean and Quiet in Brooklyn          35     Private room
+
+===============================================================================
+Q9) (15 points) Find hosts who have the largest number of places.
+
+Expected output:
+
+host_id  host_name  count_places
+-------  ---------  ------------
+2787     John       6
+
+===============================================================================
+Q10) (15 points) List neighbourhoods with the cheapest or most expensive places.
+
+Expected output:
+neghborhood                              name                price
+---------------------------------------  ------------------  -----
+neighbourhood with cheapest price        Bedford-Stuyvesant  35
+neighbourhood with cheapest price        Sunset Park         35
+neighbourhood with most expensive price  Chelsea             1495
