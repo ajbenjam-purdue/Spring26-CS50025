@@ -18,7 +18,8 @@ def username():
 
 def query1():
     return r"""
-    SELECT n.name, AVG(p.price), COUNT(p.id), MAX(p.price), MIN(p.price) FROM place p
+    SELECT n.name AS neighbourhood, AVG(p.price) AS avg_price, COUNT(p.id) AS place_count, MAX(p.price) AS max_price, MIN(p.price) AS min_price 
+    FROM place p
     JOIN neighbourhood n ON p.neighbourhood_id = n.neighbourhood_id
     GROUP BY n.name;
 	"""
@@ -26,7 +27,7 @@ def query1():
 
 def query2():
     return r"""
-    SELECT n.name, AVG(p.price), COUNT(p.id), MAX(p.price), MIN(p.price)
+    SELECT n.name AS neighbourhood, AVG(p.price) AS avg_price, COUNT(p.id) AS place_count, MAX(p.price) AS max_price, MIN(p.price) AS min_price
     FROM place p
     JOIN neighbourhood n ON p.neighbourhood_id = n.neighbourhood_id
     GROUP BY n.name
@@ -36,7 +37,7 @@ def query2():
 
 def query3():
     return r"""
-    SELECT n.name, r.room_type, AVG(p.price), COUNT(p.id), MAX(p.price), MIN(p.price)
+    SELECT n.name, r.room_type, AVG(p.price) AS avg_price, COUNT(p.id) AS room_count, MAX(p.price) AS max_price, MIN(p.price) AS min_price
     FROM place p
     JOIN neighbourhood n ON p.neighbourhood_id = n.neighbourhood_id
     JOIN room r ON p.room_type_id = r.room_type_id
@@ -46,43 +47,70 @@ def query3():
 
 def query4():
     return r"""
-    SELECT * FROM place;
+    SELECT a.area, n.name AS neighbourhood, p.id, p.name, p.price FROM area a
+    JOIN neighbourhood n ON a.area_id = n.area_id
+    LEFT JOIN place p ON n.neighbourhood_id = p.neighbourhood_id
+    WHERE a.area = 'Staten Island';
 	"""
 
 
 def query5():
     return r"""
-    SELECT * FROM place;
+    SELECT a.area, COALESCE(n.name, '') AS neighbourhood, COUNT(p.id) AS place_count, AVG(p.price) AS avg_price FROM area a
+    LEFT JOIN neighbourhood n ON a.area_id = n.area_id
+    LEFT JOIN place p ON n.neighbourhood_id = p.neighbourhood_id
+    WHERE a.area NOT IN ('Manhattan', 'Brooklyn')
+    GROUP BY a.area, n.name;
 	"""
+
 
 
 def query6():
     return r"""
-    SELECT * FROM place;
+    SELECT a.area, n.name AS neighbourhood, COUNT(p.id) AS place_count, AVG(p.price) AS avg_price
+    FROM area a LEFT JOIN neighbourhood n ON a.area_id = n.area_id
+    LEFT JOIN place p ON n.neighbourhood_id = p.neighbourhood_id
+    WHERE a.area NOT IN ('Manhattan', 'Brooklyn')
+    GROUP BY a.area, n.name HAVING COUNT(p.id) >= 2;
 	"""
 
 
 def query7():
     return r"""
-    SELECT * FROM place;
+    SELECT n.name FROM neighbourhood n
+    JOIN place p ON n.neighbourhood_id = p.neighbourhood_id
+    GROUP BY n.name HAVING COUNT(p.id) >= 5 AND MIN(p.price) <= 70;
 	"""
 
 
 def query8():
     return r"""
-    SELECT * FROM place;
+    SELECT p.id, p.name, p.price, r.room_type FROM place p
+    JOIN room r ON p.room_type_id = r.room_type_id
+    WHERE p.price = (SELECT MIN(price) FROM place);
 	"""
 
 
 def query9():
     return r"""
-    SELECT * FROM place;
+    SELECT h.host_id, h.host_name, COUNT(p.id) as count_places
+    FROM host h
+    JOIN place p ON h.host_id = p.host_id
+    GROUP BY h.host_id ORDER BY count_places DESC LIMIT 1;
 	"""
 
 
 def query10():
     return r"""
-    SELECT * FROM place;
+    SELECT 'neighbourhood with cheapest price' AS neghborhood, n.name, p.price
+    FROM neighbourhood n
+    JOIN place p ON n.neighbourhood_id = p.neighbourhood_id
+    WHERE p.price = (SELECT MIN(price) FROM place)
+    UNION
+    SELECT 'neighbourhood with most expensive price' AS neghborhood, n.name, p.price
+    FROM neighbourhood n
+    JOIN place p ON n.neighbourhood_id = p.neighbourhood_id
+    WHERE p.price = (SELECT MAX(price) FROM place);
 	"""
 
 
