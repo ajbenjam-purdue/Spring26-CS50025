@@ -22,7 +22,7 @@ def query1():
     FROM place p
     JOIN neighbourhood n ON p.neighbourhood_id = n.neighbourhood_id
     GROUP BY n.name;
-	"""
+    """
 
 
 def query2():
@@ -32,7 +32,7 @@ def query2():
     JOIN neighbourhood n ON p.neighbourhood_id = n.neighbourhood_id
     GROUP BY n.name
     HAVING COUNT(p.id) >= 4;
-	"""
+    """
 
 
 def query3():
@@ -42,7 +42,7 @@ def query3():
     JOIN neighbourhood n ON p.neighbourhood_id = n.neighbourhood_id
     JOIN room r ON p.room_type_id = r.room_type_id
     GROUP BY n.name, r.room_type;
-	"""
+    """
 
 
 def query4():
@@ -51,28 +51,30 @@ def query4():
     JOIN neighbourhood n ON a.area_id = n.area_id
     LEFT JOIN place p ON n.neighbourhood_id = p.neighbourhood_id
     WHERE a.area = 'Staten Island';
-	"""
+    """
 
 
 def query5():
     return r"""
-    SELECT a.area, COALESCE(n.name, '') AS neighbourhood, COUNT(p.id) AS place_count, AVG(p.price) AS avg_price FROM area a
+    SELECT a.area, n.name AS neighbourhood, COUNT(p.id) AS place_count, AVG(p.price) AS avg_price
+    FROM area a
     LEFT JOIN neighbourhood n ON a.area_id = n.area_id
     LEFT JOIN place p ON n.neighbourhood_id = p.neighbourhood_id
     WHERE a.area NOT IN ('Manhattan', 'Brooklyn')
-    GROUP BY a.area, n.name;
-	"""
-
+    GROUP BY a.area_id, n.neighbourhood_id;
+    """
 
 
 def query6():
     return r"""
     SELECT a.area, n.name AS neighbourhood, COUNT(p.id) AS place_count, AVG(p.price) AS avg_price
-    FROM area a LEFT JOIN neighbourhood n ON a.area_id = n.area_id
+    FROM area a
+    LEFT JOIN neighbourhood n ON a.area_id = n.area_id
     LEFT JOIN place p ON n.neighbourhood_id = p.neighbourhood_id
     WHERE a.area NOT IN ('Manhattan', 'Brooklyn')
-    GROUP BY a.area, n.name HAVING COUNT(p.id) >= 2;
-	"""
+    GROUP BY a.area_id, n.neighbourhood_id
+    HAVING COUNT(p.id) >= 2;
+    """
 
 
 def query7():
@@ -80,7 +82,7 @@ def query7():
     SELECT n.name FROM neighbourhood n
     JOIN place p ON n.neighbourhood_id = p.neighbourhood_id
     GROUP BY n.name HAVING COUNT(p.id) >= 5 AND MIN(p.price) <= 70;
-	"""
+    """
 
 
 def query8():
@@ -88,7 +90,7 @@ def query8():
     SELECT p.id, p.name, p.price, r.room_type FROM place p
     JOIN room r ON p.room_type_id = r.room_type_id
     WHERE p.price = (SELECT MIN(price) FROM place);
-	"""
+    """
 
 
 def query9():
@@ -97,7 +99,7 @@ def query9():
     FROM host h
     JOIN place p ON h.host_id = p.host_id
     GROUP BY h.host_id ORDER BY count_places DESC LIMIT 1;
-	"""
+    """
 
 
 def query10():
@@ -111,7 +113,7 @@ def query10():
     FROM neighbourhood n
     JOIN place p ON n.neighbourhood_id = p.neighbourhood_id
     WHERE p.price = (SELECT MAX(price) FROM place);
-	"""
+    """
 
 
 #Do not edit below
