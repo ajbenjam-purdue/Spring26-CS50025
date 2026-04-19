@@ -13,24 +13,34 @@ import sys
 
 
 def username():
-    return "YourUsername"
+    return "ajbenjam"
 
 
 def query1():
     return r"""
-    SELECT * FROM place;
+    SELECT n.name, AVG(p.price), COUNT(p.id), MAX(p.price), MIN(p.price) FROM place p
+    JOIN neighbourhood n ON p.neighbourhood_id = n.neighbourhood_id
+    GROUP BY n.name;
 	"""
 
 
 def query2():
     return r"""
-    SELECT * FROM place;
+    SELECT n.name, AVG(p.price), COUNT(p.id), MAX(p.price), MIN(p.price)
+    FROM place p
+    JOIN neighbourhood n ON p.neighbourhood_id = n.neighbourhood_id
+    GROUP BY n.name
+    HAVING COUNT(p.id) >= 4;
 	"""
 
 
 def query3():
     return r"""
-    SELECT * FROM place;
+    SELECT n.name, r.room_type, AVG(p.price), COUNT(p.id), MAX(p.price), MIN(p.price)
+    FROM place p
+    JOIN neighbourhood n ON p.neighbourhood_id = n.neighbourhood_id
+    JOIN room r ON p.room_type_id = r.room_type_id
+    GROUP BY n.name, r.room_type;
 	"""
 
 
